@@ -1,0 +1,47 @@
+# Render Blueprint — deploys the full stack with one click.
+# See DEPLOY.md for setup steps.
+services:
+  - type: web
+    name: discoverse-api
+    runtime: docker
+    plan: standard            # 2 GB RAM minimum (Playwright needs it)
+    region: oregon
+    healthCheckPath: /health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: discoverse-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: discoverse-redis
+          property: connectionString
+      - key: WEAVIATE_URL
+        sync: false           # paste your Weaviate Cloud URL after creating it
+      - key: WEAVIATE_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        value: '["https://your-frontend.lovable.app"]'
+
+  - type: keyvalue
+    name: discoverse-redis
+    plan: starter
+    region: oregon
+    ipAllowList: []           # only internal services
+
+databases:
+  - name: discoverse-db
+    plan: basic-256mb         # upgrade as needed
+    region: oregon
+    postgresMajorVersion: "16"
